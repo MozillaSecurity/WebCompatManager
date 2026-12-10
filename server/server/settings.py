@@ -130,7 +130,7 @@ BIGQUERY_TRANSLATIONS_TABLE = (
     "moz-fx-dev-dschubert-wckb.webcompat_user_reports.translations"
 )
 BIGQUERY_CLASSIFICATION_TABLE = (
-    "moz-fx-dev-dschubert-wckb.webcompat_user_reports.bugbug_predictions"
+    "moz-fx-dev-dschubert-wckb.webcompat_user_reports.llm_predictions"
 )
 BIGQUERY_SERVICE_ACCOUNT = ""
 
