@@ -688,6 +688,7 @@ class ReportEntryManager(models.Manager):
             comments_translated=report.comments_translated,
             comments_original_language=report.comments_original_language,
             ml_valid_probability=report.ml_valid_probability,
+            ml_category=report.ml_category,
             bucket_id=bucket_id,
             cluster_id=cluster_id,
             domain=domain,
@@ -713,6 +714,7 @@ class ReportEntry(models.Model):
     url: models.URLField = models.URLField(max_length=8192)
     uuid: models.UUIDField = models.UUIDField(unique=True)
     ml_valid_probability: models.FloatField = models.FloatField(null=True)
+    ml_category: models.CharField = models.CharField(max_length=63, null=True)
     cluster: models.ForeignKey = models.ForeignKey(
         Cluster, null=True, on_delete=models.deletion.SET_NULL
     )
@@ -783,6 +785,7 @@ class ReportEntry(models.Model):
                     else None
                 ),
                 ml_valid_probability=self.ml_valid_probability,
+                ml_category=self.ml_category,
                 cluster_id=(
                     str(self.cluster_id) if self.cluster_id is not None else None
                 ),

@@ -61,6 +61,7 @@ LOG = getLogger("reportmanager.backfill")
 @dataclass
 class BackfillData:
     ml_valid_probability: float | None
+    ml_category: str | None
     language_code: str | None
     translated_text: str | None
     country: str | None
@@ -123,6 +124,8 @@ class Command(BaseCommand):
             query: str = f"""
                 SELECT r.uuid,
                        c.label as ml_label, c.probability as ml_probability,
+                       -- Via JSON so the query still runs on a table with no category.
+                       JSON_VALUE(TO_JSON(c), '$.category') AS ml_category,
                        t.language_code, t.translated_text, r.country
                 FROM `{settings.BIGQUERY_TABLE}` as r
                 INNER JOIN `{settings.BIGQUERY_CLASSIFICATION_TABLE}` c
@@ -147,10 +150,13 @@ class Command(BaseCommand):
                     ml_valid_probability = transform_ml_label(
                         row.ml_label, row.ml_probability
                     )
+                    ml_category = row.ml_category
                 else:
                     ml_valid_probability = report.ml_valid_probability
+                    ml_category = report.ml_category
                 bq_data[row.uuid] = BackfillData(
                     ml_valid_probability=ml_valid_probability,
+                    ml_category=ml_category,
                     language_code=row.language_code,
                     translated_text=row.translated_text,
                     country=row.country,
@@ -176,6 +182,7 @@ class Command(BaseCommand):
                         and data.ml_valid_probability is not None
                     ):
                         report.ml_valid_probability = data.ml_valid_probability
+                        report.ml_category = data.ml_category
                         updated = True
                         retriage = True
 
@@ -207,6 +214,7 @@ class Command(BaseCommand):
                     reports_to_update,
                     [
                         "ml_valid_probability",
+                        "ml_category",
                         "comments_translated",
                         "comments_original_language",
                         "comments_preprocessed",

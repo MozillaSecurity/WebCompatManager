@@ -22,7 +22,10 @@
         {{ validityLabel(report.ml_valid_probability) }}
       </span>
       <br />
-      <small
+      <small v-if="report.ml_category">{{
+        categoryDetail(report.ml_category)
+      }}</small>
+      <small v-else
         >{{
           (validityProbability(report.ml_valid_probability) * 100).toFixed(1)
         }}%</small
@@ -141,6 +144,9 @@ export default {
       }
 
       return mlValidProbability >= 0.5 ? "Valid" : "Invalid";
+    },
+    categoryDetail(category) {
+      return category.replace(/^(in)?valid_/, "").replaceAll("_", " ");
     },
     validityProbability(mlValidProbability) {
       if (!mlValidProbability) {
