@@ -42,6 +42,8 @@ class Command(BaseCommand):
             f"""SELECT
                     r.*, t.language_code, t.translated_text,
                     c.label as ml_label, c.probability as ml_probability,
+                    -- Via JSON so the query still runs on a table with no category.
+                    JSON_VALUE(TO_JSON(c), '$.category') AS ml_category,
                 FROM `{settings.BIGQUERY_TABLE}` as r
                 LEFT JOIN `{settings.BIGQUERY_TRANSLATIONS_TABLE}` t
                     ON r.uuid = t.report_uuid
@@ -89,6 +91,7 @@ class Command(BaseCommand):
                 os=row.os,
                 uuid=row.uuid,
                 ml_valid_probability=ml_valid_probability,
+                ml_category=row.ml_category,
             )
             with suppress(IntegrityError):
                 ReportEntry.objects.create_from_report(report_obj)

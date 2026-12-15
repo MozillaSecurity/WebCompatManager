@@ -226,6 +226,7 @@ class ReportEntrySerializer(serializers.ModelSerializer):
             "country",
             "details",
             "id",
+            "ml_category",
             "ml_valid_probability",
             "os",
             "reported_at",
